@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>L'Art Culinaire | Where Taste Meets Art</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- GSAP & ScrollTrigger -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:wght@200..800&display=swap');
+
+        :root {
+            --accent-gold: #D4AF37;
+            --deep-charcoal: #0A0F14;
+        }
+
+        body {
+            background-color: var(--deep-charcoal);
+            color: #f8fafc;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .font-serif {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .glass-dark {
+            background: rgba(10, 15, 20, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .text-gold { color: var(--accent-gold); }
+        .bg-gold { background-color: var(--accent-gold); }
+        .border-gold { border-color: var(--accent-gold); }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--deep-charcoal); }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-gold); }
+
+        #three-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 80px 20px;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 1s ease-out;
+        }
+
+        .section.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .dish-card:hover .dish-img {
+            transform: scale(1.1) rotate(2deg);
+        }
+
+        .nav-link {
+            position: relative;
+            transition: color 0.3s;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0%;
+            height: 1px;
+            background: var(--accent-gold);
+            transition: width 0.3s;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .custom-cursor {
+            width: 20px;
+            height: 20px;
+            border: 1px solid var(--accent-gold);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.1s ease;
+        }
+    </style>
+</head>
+<body class="selection:bg-gold selection:text-black">
+
+    <div class="custom-cursor hidden md:block"></div>
+
+    <!-- Background 3D Canvas -->
+    <canvas id="three-canvas"></canvas>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 w-full z-50 p-6 flex justify-center pointer-events-none">
+        <div class="glass-dark px-8 py-4 rounded-full flex items-center gap-12 pointer-events-auto border border-white/10 transition-all duration-500 hover:border-gold/30">
+            <div class="text-xl font-serif tracking-widest text-gold font-bold">L'ART</div>
+            <div class="hidden md:flex gap-8 text-sm uppercase tracking-widest">
+                <a href="#home" class="nav-link">Home</a>
+                <a href="#about" class="nav-link">About</a>
+                <a href="#menu" class="nav-link">Menu</a>
+                <a href="#experience" class="nav-link">Experience</a>
+                <a href="#reservation" class="nav-link">Reservations</a>
+            </div>
+            <button class="bg-gold text-black px-6 py-2 rounded-full text-xs font-bold uppercase tracking-tighter hover:bg-white transition-colors">Book</button>
+        </div>
+    </nav>
+
+    <!-- UI Content -->
+    <main>
+        <!-- Hero Section -->
+        <section id="home" class="section active flex-col text-center">
+            <div class="max-w-4xl px-4">
+                <h3 class="text-gold uppercase tracking-[0.3em] mb-4 text-sm font-bold opacity-0 translate-y-4 animate-on-load">Paris • London • Dubai</h3>
+                <h1 class="text-6xl md:text-8xl font-serif mb-6 leading-tight opacity-0 translate-y-8 animate-on-load" style="animation-delay: 0.2s">
+                    Where Taste <br/> <span class="italic text-gold">Meets Art</span>
+                </h1>
+                <p class="text-lg md:text-xl text-gray-400 mb-10 max-w-xl mx-auto font-light opacity-0 translate-y-8 animate-on-load" style="animation-delay: 0.4s">
+                    Experience a symphony of flavors crafted by Michelin-starred masters in an atmosphere of pure architectural elegance.
+                </p>
+                <div class="flex flex-col md:flex-row items-center justify-center gap-6 opacity-0 translate-y-8 animate-on-load" style="animation-delay: 0.6s">
+                    <a href="#menu" class="glass px-10 py-4 rounded-full border-white/20 hover:border-gold transition-all duration-300 group">
+                        <span class="group-hover:text-gold transition-colors">Explore Menu</span>
+                    </a>
+                    <a href="#reservation" class="bg-gold text-black px-10 py-4 rounded-full font-bold hover:bg-white transition-all shadow-[0_0_20px_rgba(212,175,55,0.3)]">
+                        Book a Table
+                    </a>
+                </div>
+            </div>
+            
+            <div class="absolute bottom-10 animate-bounce opacity-40">
+                <i data-lucide="chevron-down"></i>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="section">
+            <div class="container mx-auto grid md:grid-cols-2 gap-16 items-center px-6">
+                <div class="relative">
+                    <div class="glass p-2 rounded-2xl transform -rotate-3 transition-transform hover:rotate-0 duration-700">
+                        <img src="https://images.unsplash.com/photo-1600565193348-f74bd3c7ccdf?auto=format&fit=crop&q=80&w=800" alt="Chef" class="rounded-xl grayscale hover:grayscale-0 transition-all duration-700">
+                    </div>
+                    <div class="absolute -bottom-8 -right-8 glass p-6 rounded-2xl max-w-[200px] hidden md:block border-gold/20">
+                        <p class="text-xs text-gold uppercase tracking-widest mb-2 font-bold">Awarded</p>
+                        <p class="font-serif text-xl">3 Michelin Stars</p>
+                    </div>
+                </div>
+                <div>
+                    <h2 class="text-4xl md:text-5xl font-serif mb-8 leading-tight">Crafting Memories <br/>Through <span class="text-gold">Senses</span></h2>
+                    <p class="text-gray-400 text-lg leading-relaxed mb-8">
+                        Founded in 1994, L'Art Culinaire has been at the forefront of gastronomic innovation. We believe dining is not just about food—it's about the theater of service, the harmony of design, and the soul of the ingredients.
+                    </p>
+                    <div class="grid grid-cols-2 gap-8 border-t border-white/10 pt-8">
+                        <div>
+                            <p class="text-3xl font-serif text-gold">82</p>
+                            <p class="text-xs uppercase tracking-widest text-gray-500">Fine Wines</p>
+                        </div>
+                        <div>
+                            <p class="text-3xl font-serif text-gold">12</p>
+                            <p class="text-xs uppercase tracking-widest text-gray-500">Global Awards</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Menu Section -->
+        <section id="menu" class="section">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-16">
+                    <h2 class="text-5xl font-serif mb-4">The Seasonal <span class="text-gold italic">Palette</span></h2>
+                    <p class="text-gray-500 uppercase tracking-[0.2em] text-sm">Curated Excellence</p>
+                </div>
+                
+                <div class="grid md:grid-cols-3 gap-8">
+                    <!-- Menu Item 1 -->
+                    <div class="glass p-6 rounded-3xl dish-card group transition-all duration-500 hover:-translate-y-4">
+                        <div class="overflow-hidden rounded-2xl mb-6 aspect-square bg-gray-900">
+                            <img src="https://images.unsplash.com/photo-1546039907-7fa05f864c02?auto=format&fit=crop&q=80&w=600" class="dish-img w-full h-full object-cover transition-transform duration-700" alt="Starter">
+                        </div>
+                        <div class="flex justify-between items-start mb-4">
+                            <h3 class="text-xl font-serif group-hover:text-gold transition-colors">Truffle Velouté</h3>
+                            <span class="text-gold font-bold">$32</span>
+                        </div>
+                        <p class="text-sm text-gray-500 leading-relaxed">Wild forest mushrooms, black winter truffle shavings, organic cream.</p>
+                    </div>
+
+                    <!-- Menu Item 2 -->
+                    <div class="glass p-6 rounded-3xl dish-card group transition-all duration-500 hover:-translate-y-4 border-gold/20 scale-105">
+                        <div class="overflow-hidden rounded-2xl mb-6 aspect-square bg-gray-900">
+                            <img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&q=80&w=600" class="dish-img w-full h-full object-cover transition-transform duration-700" alt="Main">
+                        </div>
+                        <div class="flex justify-between items-start mb-4">
+                            <h3 class="text-xl font-serif group-hover:text-gold transition-colors">Atlantic Wagyu</h3>
+                            <span class="text-gold font-bold">$120</span>
+                        </div>
+                        <p class="text-sm text-gray-500 leading-relaxed">A5 Kobe Beef, gold leaf garnish, fermented garlic jus, potato pavé.</p>
+                    </div>
+
+                    <!-- Menu Item 3 -->
+                    <div class="glass p-6 rounded-3xl dish-card group transition-all duration-500 hover:-translate-y-4">
+                        <div class="overflow-hidden rounded-2xl mb-6 aspect-square bg-gray-900">
+                            <img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&q=80&w=600" class="dish-img w-full h-full object-cover transition-transform duration-700" alt="Dessert">
+                        </div>
+                        <div class="flex justify-between items-start mb-4">
+                            <h3 class="text-xl font-serif group-hover:text-gold transition-colors">Zen Sphere</h3>
+                            <span class="text-gold font-bold">$24</span>
+                        </div>
+                        <p class="text-sm text-gray-500 leading-relaxed">Matcha white chocolate sphere, yuzu gel, sesame crumble.</p>
+                    </div>
+                </div>
+                
+                <div class="mt-16 text-center">
+                    <button class="text-gold flex items-center gap-2 mx-auto hover:gap-4 transition-all uppercase tracking-widest text-xs font-bold">
+                        Download Full Menu <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Reservation Section -->
+        <section id="reservation" class="section">
+            <div class="container mx-auto max-w-4xl px-6">
+                <div class="glass p-12 rounded-[40px] relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-8 text-gold opacity-10">
+                        <i data-lucide="utensils" class="w-32 h-32"></i>
+                    </div>
+                    
+                    <div class="relative z-10 text-center mb-12">
+                        <h2 class="text-5xl font-serif mb-4">Reserve Your Experience</h2>
+                        <p class="text-gray-400">Join us for an unforgettable evening.</p>
+                    </div>
+                    
+                    <form class="grid md:grid-cols-2 gap-8">
+                        <div class="space-y-2">
+                            <label class="text-xs uppercase tracking-widest text-gray-500 ml-2">Date</label>
+                            <input type="date" class="w-full bg-white/5 border border-white/10 rounded-2xl p-4 focus:outline-none focus:border-gold transition-colors">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-xs uppercase tracking-widest text-gray-500 ml-2">Guests</label>
+                            <select class="w-full bg-white/5 border border-white/10 rounded-2xl p-4 focus:outline-none focus:border-gold transition-colors appearance-none">
+                                <option>2 Guests</option>
+                                <option>4 Guests</option>
+                                <option>6+ Guests</option>
+                            </select>
+                        </div>
+                        <div class="space-y-2 md:col-span-2">
+                            <label class="text-xs uppercase tracking-widest text-gray-500 ml-2">Special Requirements</label>
+                            <textarea rows="3" class="w-full bg-white/5 border border-white/10 rounded-2xl p-4 focus:outline-none focus:border-gold transition-colors" placeholder="Any allergies or special occasions?"></textarea>
+                        </div>
+                        <div class="md:col-span-2">
+                            <button type="submit" class="w-full bg-gold text-black py-5 rounded-2xl font-bold text-lg uppercase tracking-widest hover:bg-white transition-all transform active:scale-95">
+                                Confirm Reservation
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="py-20 px-6 border-t border-white/5">
+            <div class="container mx-auto grid md:grid-cols-4 gap-12">
+                <div class="col-span-2">
+                    <div class="text-3xl font-serif tracking-widest text-gold font-bold mb-6">L'ART CULINAIRE</div>
+                    <p class="text-gray-500 max-w-md leading-relaxed">
+                        A sanctuary of taste where architectural precision meets organic flavors. Experience the evolution of fine dining.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="text-gold uppercase tracking-widest text-sm font-bold mb-6">Location</h4>
+                    <p class="text-gray-400 text-sm leading-loose">
+                        42 Gastronomy Way,<br/>
+                        Champs-Élysées, Paris<br/>
+                        +33 (0) 1 23 45 67 89
+                    </p>
+                </div>
+                <div>
+                    <h4 class="text-gold uppercase tracking-widest text-sm font-bold mb-6">Social</h4>
+                    <div class="flex gap-4">
+                        <a href="#" class="w-10 h-10 glass flex items-center justify-center rounded-full hover:border-gold transition-all"><i data-lucide="instagram" class="w-4 h-4"></i></a>
+                        <a href="#" class="w-10 h-10 glass flex items-center justify-center rounded-full hover:border-gold transition-all"><i data-lucide="facebook" class="w-4 h-4"></i></a>
+                        <a href="#" class="w-10 h-10 glass flex items-center justify-center rounded-full hover:border-gold transition-all"><i data-lucide="twitter" class="w-4 h-4"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="container mx-auto mt-20 text-center text-xs text-gray-600 uppercase tracking-widest">
+                © 2026 L'Art Culinaire. All Rights Reserved.
+            </div>
+        </footer>
+    </main>
+
+    <script>
+        // --- Custom Cursor ---
+        const cursor = document.querySelector('.custom-cursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        document.querySelectorAll('a, button').forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.style.transform = 'scale(2.5)');
+            el.addEventListener('mouseleave', () => cursor.style.transform = 'scale(1)');
+        });
+
+        // --- Three.js Scene Setup ---
+        const canvas = document.getElementById('three-canvas');
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.setSize(window.innerWidth, window.innerHeight);
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.z = 5;
+
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+        scene.add(ambientLight);
+        const pointLight = new THREE.PointLight(0xD4AF37, 2);
+        pointLight.position.set(5, 5, 5);
+        scene.add(pointLight);
+
+        // Floating Glass Geometry
+        const glassPieces = [];
+        const glassCount = 40;
+        const geometry = new THREE.IcosahedronGeometry(1, 0);
+        const material = new THREE.MeshPhysicalMaterial({
+            color: 0xffffff,
+            transmission: 0.9,
+            thickness: 0.5,
+            roughness: 0.1,
+            metalness: 0.1,
+            transparent: true,
+            opacity: 0.3
+        });
+
+        for(let i = 0; i < glassCount; i++) {
+            const mesh = new THREE.Mesh(geometry, material);
+            mesh.position.set(
+                (Math.random() - 0.5) * 30,
+                (Math.random() - 0.5) * 30,
+                (Math.random() - 0.5) * 30
+            );
+            mesh.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+            const scale = Math.random() * 0.5 + 0.1;
+            mesh.scale.set(scale, scale, scale);
+            mesh.userData = {
+                rotationSpeed: (Math.random() - 0.5) * 0.01,
+                floatSpeed: (Math.random() - 0.5) * 0.005
+            };
+            scene.add(mesh);
+            glassPieces.push(mesh);
+        }
+
+        // Particle System
+        const particlesGeometry = new THREE.BufferGeometry();
+        const particlesCount = 2000;
+        const posArray = new Float32Array(particlesCount * 3);
+        for(let i = 0; i < particlesCount * 3; i++) {
+            posArray[i] = (Math.random() - 0.5) * 50;
+        }
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        const particlesMaterial = new THREE.PointsMaterial({
+            size: 0.005,
+            color: 0xD4AF37,
+            transparent: true,
+            opacity: 0.5
+        });
+        const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+        scene.add(particlesMesh);
+
+        // Resize handler
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Mouse Parallax
+        let mouseX = 0;
+        let mouseY = 0;
+        window.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX / window.innerWidth) - 0.5;
+            mouseY = (e.clientY / window.innerHeight) - 0.5;
+        });
+
+        // Animation Loop
+        const animate = () => {
+            requestAnimationFrame(animate);
+
+            // Subtle rotation of scene
+            particlesMesh.rotation.y += 0.001;
+            
+            glassPieces.forEach(p => {
+                p.rotation.x += p.userData.rotationSpeed;
+                p.rotation.y += p.userData.rotationSpeed;
+                p.position.y += Math.sin(Date.now() * 0.001 + p.position.x) * 0.002;
+            });
+
+            // Camera movement based on scroll and mouse
+            const scrollPercent = window.scrollY / (document.body.scrollHeight - window.innerHeight);
+            camera.position.z = 5 - (scrollPercent * 15);
+            camera.position.x += (mouseX * 2 - camera.position.x) * 0.05;
+            camera.position.y += (-mouseY * 2 - camera.position.y) * 0.05;
+            camera.lookAt(0, 0, -10);
+
+            renderer.render(scene, camera);
+        };
+
+        window.onload = () => {
+            animate();
+            lucide.createIcons();
+            
+            // Initial Entrance Animations
+            document.querySelectorAll('.animate-on-load').forEach(el => {
+                el.classList.remove('opacity-0', 'translate-y-4', 'translate-y-8');
+                el.style.opacity = '1';
+                el.style.transform = 'translateY(0)';
+                el.style.transition = 'all 1.2s cubic-bezier(0.22, 1, 0.36, 1)';
+            });
+        };
+
+        // --- GSAP Scroll Interactions ---
+        gsap.registerPlugin(ScrollTrigger);
+
+        const sections = document.querySelectorAll('.section');
+        sections.forEach(section => {
+            ScrollTrigger.create({
+                trigger: section,
+                start: "top 80%",
+                onEnter: () => section.classList.add('active'),
+                onLeaveBack: () => section.classList.remove('active')
+            });
+        });
+
+        // Navbar visibility on scroll
+        const nav = document.querySelector('nav div');
+        ScrollTrigger.create({
+            start: "top -50",
+            onEnter: () => nav.classList.add('glass-dark', 'scale-95'),
+            onLeaveBack: () => nav.classList.remove('glass-dark', 'scale-95')
+        });
+
+    </script>
+</body>
+</html>
